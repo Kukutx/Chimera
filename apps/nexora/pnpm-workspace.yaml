@@ -40,6 +40,10 @@ overrides:
   # node-forge <=1.4.0 has several high advisories (signature forgery, ASN.1 and PEM parsing), fixed from 1.4.1. Pulled in by
   # @expo/cli and @expo/code-signing-certificates, which declare ^1.4.0.
   'node-forge@1': 1.4.4
+  # GHSA-g3hv-75wg-m249 (denial of service via globparts amplification, fixed in 11.0.1) and GHSA-c859-jr93-m5j4
+  # (minimatch.escape() output matching more or less than the literal input, fixed in 11.0.8). @expo/fingerprint 0.22.0
+  # (the latest) declares ^10.2.6; it imports the named export minimatch, which 11.x keeps, with a CommonJS build.
+  '@expo/fingerprint>minimatch': 11.0.10
 
 # Advisories without a fixed version are ignored one by one with the reason; once a fix ships, upgrade or override instead
 # and drop the entry.
