@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # One entry per ecosystem and folder. apps/roomrover has none until its rewrite lands.
+  # One entry per ecosystem and folder. apps/roomrover is kept as imported and has none.
 
   - package-ecosystem: github-actions
     directory: /

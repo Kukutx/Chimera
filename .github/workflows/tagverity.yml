@@ -2,7 +2,7 @@ name: tagverity
 on:
   push:
     branches: [main]
-    paths: ['apps/tagverity/**', '.github/workflows/tagverity.yml', '.github/dependabot.yml']
+    paths: ['apps/tagverity/**', '.github/workflows/tagverity.yml']
   workflow_call:
   workflow_dispatch:
 concurrency:

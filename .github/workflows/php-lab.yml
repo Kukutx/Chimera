@@ -7,6 +7,10 @@ on:
   workflow_call:
   workflow_dispatch:
 
+concurrency:
+  group: php-lab-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -14,6 +18,7 @@ jobs:
   pdo-crud:
     name: pdo-crud (PHPUnit, PHPStan, PHPCS)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: labs/php-lab/pdo-crud
@@ -34,6 +39,7 @@ jobs:
   laravel:
     name: laravel (tests, Pint)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: labs/php-lab/laravel
@@ -54,6 +60,7 @@ jobs:
   drupal10:
     name: drupal10 (Drupal coding standards)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: labs/php-lab/drupal10
@@ -73,6 +80,7 @@ jobs:
   wordpress:
     name: wordpress (WordPress coding standards)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: labs/php-lab/wordpress
@@ -86,3 +94,22 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/phpcs
+
+  showcase:
+    name: showcase (static site build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: labs/php-lab/showcase
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: labs/php-lab/showcase/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
