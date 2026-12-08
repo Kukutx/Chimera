@@ -3,13 +3,12 @@ name: chimera
 # One required check for pull requests into main. Each project's workflow runs only when the pull request touches
 # that project, so a required check from a project workflow would wait forever on pull requests that do not.
 # This workflow always runs on pull requests, lints the workflows, calls the workflows of the projects that changed,
-# and reports one "Validation Gate". On pushes to main it lints the workflows when they change.
+# and reports one "Validation Gate". On pushes to main it lints the workflows and scans for secrets.
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
-    paths: ['.github/**']
 
 permissions:
   contents: read
@@ -37,6 +36,23 @@ jobs:
           echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # gitleaks-action lists a pull request's commits through the API.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   changes:
     name: Changed projects
@@ -79,21 +95,19 @@ jobs:
   php-lab:
     needs: changes
     if: needs.changes.outputs.php-lab == 'true'
-    permissions:
-      contents: read
-      pull-requests: read
     uses: ./.github/workflows/php-lab.yml
 
   validation-gate:
     name: Validation Gate
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [workflow-lint, changes, tagverity, nexora, php-lab]
+    needs: [workflow-lint, secret-scan, changes, tagverity, nexora, php-lab]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require the workflow lint and every changed project to pass
+      - name: Require the workflow lint, the secret scan and every changed project to pass
         env:
           LINT: ${{ needs.workflow-lint.result }}
+          SECRETS: ${{ needs.secret-scan.result }}
           CHANGES: ${{ needs.changes.result }}
           TAGVERITY_CHANGED: ${{ needs.changes.outputs.tagverity }}
           TAGVERITY: ${{ needs.tagverity.result }}
@@ -103,6 +117,7 @@ jobs:
           PHP_LAB: ${{ needs.php-lab.result }}
         run: |
           [ "$LINT" = success ] || { echo "Workflow lint: $LINT"; exit 1; }
+          [ "$SECRETS" = success ] || { echo "Secret scan: $SECRETS"; exit 1; }
           [ "$CHANGES" = success ] || { echo "Could not list the changed files."; exit 1; }
           failed=0
           for project in TAGVERITY NEXORA PHP_LAB; do
