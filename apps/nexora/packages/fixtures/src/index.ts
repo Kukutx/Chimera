@@ -252,6 +252,13 @@ let notifications: AppNotification[] = [
   { id: 'n3', kind: 'CREATOR', title: '@MarcoAI 创建了新预测', body: 'OpenAI 会在 2026 年底前正式发布 GPT-6 吗？', createdAt: ago(420), read: true, marketId: 'gpt-6-2026', userId: 'u-marco' },
 ];
 
+// Linear-time replacement for /[?？]+$/, which backtracks quadratically on long runs of question marks.
+function stripTrailingQuestionMarks(text: string): string {
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === '?' || text[end - 1] === '？')) end -= 1;
+  return text.slice(0, end);
+}
+
 function categoryFromQuestion(question: string): MarketCategory {
   const q = question.toLowerCase();
   if (q.includes('gta') || q.includes('game') || q.includes('游戏')) return 'GAMING';
@@ -348,7 +355,7 @@ export const fixtureApi: PredictionApi = {
     const category = categoryFromQuestion(rawQuestion);
     const normalized = rawQuestion.toLowerCase().includes('gta')
       ? 'Rockstar Games 会在 2026 年 12 月 31 日前再次宣布 GTA VI 延期吗？'
-      : `${rawQuestion.trim().replace(/[?？]+$/, '')}？`;
+      : `${stripTrailingQuestionMarks(rawQuestion.trim())}？`;
     return {
       normalizedTitle: normalized,
       category,

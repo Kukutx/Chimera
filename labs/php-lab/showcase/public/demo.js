@@ -39,12 +39,25 @@
   function save(name) {
     try { name ? localStorage.setItem(KEY, name) : localStorage.removeItem(KEY); } catch (e) {}
   }
+  // Builds the codespace link from validated parts only: a DNS label, a port from the demo table and a plain path.
+  // Anything else gives no link, so a crafted ?cs= value cannot point the links to another host or scheme.
+  function demoUrl(name, target) {
+    var parts = String(target).split('/');
+    var port = parts.shift();
+    var path = parts.join('/');
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || name.length > 63) return '';
+    if (!/^80\d\d$/.test(port) || !/^[A-Za-z0-9._\/-]*$/.test(path)) return '';
+    var url = new URL('https://' + name + '-' + port + '.app.github.dev/');
+    if (url.protocol !== 'https:' || !url.hostname.endsWith('.app.github.dev')) return '';
+    url.pathname = '/' + path;
+    return url.href;
+  }
   function apply(name) {
     document.querySelectorAll('a[data-demo]').forEach(function (a) {
       if (!name) { a.removeAttribute('href'); return; }
-      var parts = a.getAttribute('data-demo').split('/');
-      var port = parts.shift();
-      a.href = 'https://' + name + '-' + port + '.app.github.dev/' + parts.join('/');
+      var href = demoUrl(name, a.getAttribute('data-demo'));
+      if (!href) { a.removeAttribute('href'); return; }
+      a.href = href;
       a.target = '_blank';
       a.rel = 'noopener';
     });

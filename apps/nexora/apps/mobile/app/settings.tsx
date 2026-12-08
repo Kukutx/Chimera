@@ -17,7 +17,7 @@ export default function SettingsScreen() {
   const styles = useThemedStyles(createStyles);
   const [resultAlerts, setResultAlerts] = useState(true);
   const [followingAlerts, setFollowingAlerts] = useState(false);
-  useEffect(() => { AsyncStorage.multiGet([RESULT_ALERT_KEY, FOLLOW_ALERT_KEY]).then((pairs) => { for (const [key, value] of pairs) { if (key === RESULT_ALERT_KEY && value !== null) setResultAlerts(value === '1'); if (key === FOLLOW_ALERT_KEY && value !== null) setFollowingAlerts(value === '1'); } }).catch(() => undefined); }, []);
+  useEffect(() => { AsyncStorage.getMany([RESULT_ALERT_KEY, FOLLOW_ALERT_KEY]).then((values) => { const result = values[RESULT_ALERT_KEY]; const follow = values[FOLLOW_ALERT_KEY]; if (result !== null && result !== undefined) setResultAlerts(result === '1'); if (follow !== null && follow !== undefined) setFollowingAlerts(follow === '1'); }).catch(() => undefined); }, []);
   const updateResultAlerts = (value: boolean) => { setResultAlerts(value); AsyncStorage.setItem(RESULT_ALERT_KEY, value ? '1' : '0').catch(() => undefined); };
   const updateFollowingAlerts = (value: boolean) => { setFollowingAlerts(value); AsyncStorage.setItem(FOLLOW_ALERT_KEY, value ? '1' : '0').catch(() => undefined); };
 
