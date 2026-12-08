@@ -8,7 +8,7 @@ import { Marked } from 'marked';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, 'dist');
-const repo = 'https://github.com/Kukutx/php-lab/blob/main';
+const repo = 'https://github.com/Kukutx/Chimera/blob/main/labs/php-lab';
 
 // Italian is the default language and lives at the site root.
 const langs = {
@@ -83,7 +83,7 @@ ${order.map((code) => `  <link rel="alternate" hreflang="${code}" href="${langs[
       <a href="${l.prefix}/">${l.nav.home}</a>
       <a href="${l.prefix}/notes/php-cheatsheet/">${l.nav.cheatsheet}</a>
       <a href="${l.prefix}/notes/how-i-built-it/">${l.nav.built}</a>
-      <a href="https://github.com/Kukutx/php-lab">GitHub</a>
+      <a href="https://github.com/Kukutx/Chimera/tree/main/labs/php-lab">GitHub</a>
       <span class="langs">${switcher}</span>
     </nav>
   </div>

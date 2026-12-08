@@ -1,18 +1,18 @@
 # One-time setup for the showcase deployment (Windows PowerShell 5.1 or 7).
 #
-#   irm https://raw.githubusercontent.com/Kukutx/php-lab/main/showcase/setup-cloudflare.ps1 | iex
+#   irm https://raw.githubusercontent.com/Kukutx/Chimera/main/labs/php-lab/showcase/setup-cloudflare.ps1 | iex
 #
 # 1. Opens the Cloudflare page where you create an API token for the
 #    "andrealiu" account (the only account this project may deploy to).
 # 2. Asks for the token (hidden input), checks that it can reach exactly
 #    that account, and saves it as the GitHub secret CLOUDFLARE_API_TOKEN.
-# 3. Starts the "Showcase" workflow and prints the live URL.
+# 3. Starts the "php-lab showcase" workflow and prints the live URL.
 #
 # The token is never printed and never written to disk. Requires the GitHub CLI (gh), logged in.
 
 $ErrorActionPreference = 'Stop'
 $AccountId = '055f054087ae67958826268f493946d5'   # andrealiu - do not change
-$Repo      = 'Kukutx/php-lab'
+$Repo      = 'Kukutx/Chimera'
 $Project   = 'php-lab'
 $Api       = "https://api.cloudflare.com/client/v4/accounts/$AccountId"
 
@@ -57,13 +57,13 @@ if ($LASTEXITCODE -ne 0) { throw 'gh secret set failed.' }
 $token = $null
 
 Step 'Starting the deploy workflow'
-gh workflow run showcase.yml --repo $Repo --ref main
+gh workflow run php-lab-showcase.yml --repo $Repo --ref main
 if ($LASTEXITCODE -ne 0) { throw 'gh workflow run failed.' }
 $runId = $null
 for ($i = 0; $i -lt 20 -and -not $runId; $i++) {
     Start-Sleep -Seconds 3
     # Parse JSON in PowerShell: Windows PowerShell 5.1 strips the inner quotes of a --jq filter.
-    $run = gh run list --repo $Repo --workflow showcase.yml --event workflow_dispatch --limit 1 --json databaseId,status | ConvertFrom-Json
+    $run = gh run list --repo $Repo --workflow php-lab-showcase.yml --event workflow_dispatch --limit 1 --json databaseId,status | ConvertFrom-Json
     if ($run -and $run[0].status -ne 'completed') { $runId = $run[0].databaseId }
 }
 if (-not $runId) { throw "Could not find the new run. Check https://github.com/$Repo/actions" }

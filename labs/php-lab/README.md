@@ -1,8 +1,9 @@
 # php-lab
 
-[![CI](https://github.com/Kukutx/php-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Kukutx/php-lab/actions/workflows/ci.yml)
+[![CI](https://github.com/Kukutx/Chimera/actions/workflows/php-lab.yml/badge.svg)](https://github.com/Kukutx/Chimera/actions/workflows/php-lab.yml)
 
-A monorepo of small, focused PHP exercises. Each folder is a standalone
+A monorepo of small, focused PHP exercises, kept in the `labs/php-lab` folder of
+[Chimera](https://github.com/Kukutx/Chimera). Each folder is a standalone
 project with its own Composer setup and its own [DDEV](https://ddev.com)
 environment, so you can start any of them independently.
 
@@ -17,9 +18,10 @@ environment, so you can start any of them independently.
 
 ## Try it online (GitHub Codespaces)
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Kukutx/php-lab?quickstart=1)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Kukutx/Chimera?quickstart=1&devcontainer_path=.devcontainer%2Fphp-lab%2Fdevcontainer.json)
 
-1. Click the badge (or **Code → Codespaces → Create codespace on main**).
+1. Click the badge (or **Code → Codespaces → … → New with options**, then pick the
+   `php-lab demo` configuration, `.devcontainer/php-lab/devcontainer.json`).
 2. Wait for the first setup (≈5–10 min): `demo/setup.sh` installs Composer/npm
    dependencies and creates the four sites on SQLite with demo content.
 3. Open the **Ports** tab and click the globe icon next to a port:
@@ -38,8 +40,8 @@ The demo uses PHP's built-in web server: fine for development, never for product
 ## Quick start
 
 ```bash
-git clone https://github.com/Kukutx/php-lab.git
-cd php-lab/pdo-crud     # or laravel/, drupal10/, wordpress/
+git clone https://github.com/Kukutx/Chimera.git
+cd Chimera/labs/php-lab/pdo-crud     # or laravel/, drupal10/, wordpress/
 ddev start              # one DDEV project per folder
 ddev composer install
 ddev launch
@@ -52,7 +54,7 @@ Each folder's README also explains how to run it **without** DDEV
 
 - **No secrets in Git.** `.env` files are ignored everywhere; only
   `.env.example` is committed. A [gitleaks](https://github.com/gitleaks/gitleaks)
-  pre-commit hook scans every commit:
+  pre-commit hook, configured at the repository root, scans every commit:
   ```bash
   pip install pre-commit && pre-commit install
   ```
