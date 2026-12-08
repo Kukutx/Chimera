@@ -1,0 +1,42 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@expo/cli@58.1.12'
+  - '@expo/metro-config@58.0.15'
+  - babel-preset-expo@58.0.18
+  - expo-asset@58.0.17
+  - expo-modules-cli@0.3.1
+  - expo-modules-core@58.0.23
+  - expo-modules-jsi@58.0.16
+  - expo-router@58.0.24
+  - expo@58.0.15
+
+onlyBuiltDependencies:
+  - sharp
+  - esbuild
+
+overrides:
+  # xcode 3.0.1（@expo/config-plugins 57 依赖，也是 xcode 的最高版本）声明 uuid ^7.0.3；等 xcode 发布接受 uuid 11.1.1 的版本后删除。
+  # xcode 只调用 require('uuid').v4()，uuid 11.1.1 的 CommonJS 入口提供同一函数。
+  'xcode@3.0.1>uuid': 11.1.1
+  # GHSA-mrhx-c7xc-m3w5：zod <4.6.6 校验超长数组时无上限累积 issue 导致内存耗尽，3.x 没有修复版本；@expo/cli 58.1.15（当前最新）仍声明 ^3.25.76。
+  # @expo/cli 只用 z.object/string/enum/array/union/literal、.strict()/.readonly()/.describe()、safeParse 与 error.issues，Zod 4 都保留；
+  # 唯一不兼容的是 expo-mcp 的 MCP tunnel 0.2.x（Zod 3 专用转换器），本原型没有安装 expo-mcp。
+  # 上游迁移：https://github.com/expo/expo/pull/52287（[cli] Upgrade Zod）；@expo/cli 声明 zod ^4.6.6 后删除。
+  '@expo/cli>zod': 4.6.7
+
+# 没有可用修复版本的公告逐条豁免并写明原因；出现可用的修复版本后改为升级或 overrides，并删除对应豁免。
+auditConfig:
+  ignoreGhsas:
+    # braces <=3.0.3：3.0.3 是最高版本，无修复版本。只经 micromatch 在 Metro 文件监听和 eslint-config-next 的 fast-glob 里展开项目自带的 glob，不展开外部输入。
+    - GHSA-vfj7-8cjw-p6xm
+    # node-forge <=1.4.0：1.4.0 是最高版本，无修复版本（修复在 https://github.com/digitalbazaar/forge/pull/1152，未合并）。只是传递依赖：
+    # expo → @expo/cli（声明 ^1.4.0）与 @expo/cli → @expo/code-signing-certificates，两者都是 Expo 自身实现，没有可替换的入口；
+    # 上游跟踪 https://github.com/expo/expo/issues/51773。@expo/cli 只在 expo run:ios 读取本机签名证书，以及配置了 EAS projectId
+    # 或 updates.codeSigningCertificate 时为 manifest 签名并校验自己的证书；本原型两者都没有，不校验外部签名。
+    - GHSA-86w9-cpqp-85rv

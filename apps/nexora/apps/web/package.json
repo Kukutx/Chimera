@@ -1,0 +1,34 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prediction/api-client": "workspace:*",
+    "@prediction/contracts": "workspace:*",
+    "@prediction/design-tokens": "workspace:*",
+    "@prediction/domain": "workspace:*",
+    "@prediction/fixtures": "workspace:*",
+    "@tanstack/react-query": "^5.104.2",
+    "lucide-react": "^1.57.0",
+    "next": "16.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.12.0",
+    "eslint-config-next": "16.4.1",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@11.7.0"
+}
