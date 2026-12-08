@@ -1,0 +1,11 @@
+# Each project keeps its own .gitignore in its folder; this file covers only what
+# can appear anywhere in the repository.
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+
+# Local environment files
+.env
+.env.local
