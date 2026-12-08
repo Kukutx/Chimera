@@ -36,6 +36,17 @@ jobs:
           echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
+      - name: Remote actions are pinned and kept current
+        run: |
+          unpinned=$(grep -rnE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*[^.[:space:]][^@[:space:]]*@' .github/workflows .github/actions 2>/dev/null \
+            | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' || true)
+          if [ -n "$unpinned" ]; then
+            echo "$unpinned"
+            echo "::error::Pin every remote action and reusable workflow to a 40-character commit SHA, with its version in a comment."
+            exit 1
+          fi
+          grep -qE '^[[:space:]]*-[[:space:]]+package-ecosystem:[[:space:]]*"?github-actions"?[[:space:]]*$' .github/dependabot.yml \
+            || { echo "::error::.github/dependabot.yml must keep its github-actions entry, which updates these pins."; exit 1; }
 
   secret-scan:
     name: Secret scan (gitleaks)
@@ -77,9 +88,9 @@ jobs:
           cat files.txt
           match() { if grep -qE "$2" files.txt; then echo "$1=true" >> "$GITHUB_OUTPUT"; else echo "$1=false" >> "$GITHUB_OUTPUT"; fi; }
           # A change to this workflow runs every project.
-          match tagverity '^(apps/tagverity/|\.github/dependabot\.yml$|\.github/workflows/(tagverity|chimera)\.yml$)'
+          match tagverity '^(apps/tagverity/|\.github/workflows/(tagverity|chimera)\.yml$)'
           match nexora '^(apps/nexora/|\.github/workflows/(nexora|chimera)\.yml$)'
-          match php-lab '^(labs/php-lab/|\.github/workflows/(php-lab|chimera)\.yml$)'
+          match php-lab '^(labs/php-lab/|\.github/workflows/(php-lab|php-lab-showcase|chimera)\.yml$)'
           cat "$GITHUB_OUTPUT"
 
   tagverity:
