@@ -21,22 +21,30 @@ onlyBuiltDependencies:
   - esbuild
 
 overrides:
-  # xcode 3.0.1（@expo/config-plugins 57 依赖，也是 xcode 的最高版本）声明 uuid ^7.0.3；等 xcode 发布接受 uuid 11.1.1 的版本后删除。
-  # xcode 只调用 require('uuid').v4()，uuid 11.1.1 的 CommonJS 入口提供同一函数。
+  # xcode 3.0.1 (needed by @expo/config-plugins 57, and the latest xcode) declares uuid ^7.0.3; remove once xcode accepts uuid 11.1.1.
+  # xcode only calls require('uuid').v4(), which the CommonJS entry of uuid 11.1.1 still provides.
   'xcode@3.0.1>uuid': 11.1.1
-  # GHSA-mrhx-c7xc-m3w5：zod <4.6.6 校验超长数组时无上限累积 issue 导致内存耗尽，3.x 没有修复版本；@expo/cli 58.1.15（当前最新）仍声明 ^3.25.76。
-  # @expo/cli 只用 z.object/string/enum/array/union/literal、.strict()/.readonly()/.describe()、safeParse 与 error.issues，Zod 4 都保留；
-  # 唯一不兼容的是 expo-mcp 的 MCP tunnel 0.2.x（Zod 3 专用转换器），本原型没有安装 expo-mcp。
-  # 上游迁移：https://github.com/expo/expo/pull/52287（[cli] Upgrade Zod）；@expo/cli 声明 zod ^4.6.6 后删除。
+  # GHSA-mrhx-c7xc-m3w5: zod <4.6.6 piles up issues without limit on very long arrays until memory runs out; 3.x has no fix,
+  # and @expo/cli 58.1.15 (the latest) still declares ^3.25.76. @expo/cli only uses z.object/string/enum/array/union/literal,
+  # .strict()/.readonly()/.describe(), safeParse and error.issues, all kept in Zod 4; the only incompatible piece is the MCP
+  # tunnel 0.2.x of expo-mcp, which this prototype does not install.
+  # Upstream: https://github.com/expo/expo/pull/52287 ([cli] Upgrade Zod); remove once @expo/cli declares zod ^4.6.6.
   '@expo/cli>zod': 4.6.7
+  # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f: command and argument injection on Windows in
+  # cross-spawn <7.1.1. Pulled in by eslint, @expo/spawn-async and @react-native/debugger-shell, which declare ^7.0.x.
+  'cross-spawn@7': 7.1.2
+  # GHSA-37g9-w4hg-h9qr: unbounded automatic pong responses in ws (fixed in 7.5.14 and 8.23.0). ws 7 comes from react-native,
+  # metro, react-devtools-core and @react-native/dev-middleware; ws 8 from @expo/cli and @expo/ws-tunnel.
+  'ws@7': 7.5.14
+  'ws@8': 8.23.1
+  # node-forge <=1.4.0 has several high advisories (signature forgery, ASN.1 and PEM parsing), fixed from 1.4.1. Pulled in by
+  # @expo/cli and @expo/code-signing-certificates, which declare ^1.4.0.
+  'node-forge@1': 1.4.4
 
-# 没有可用修复版本的公告逐条豁免并写明原因；出现可用的修复版本后改为升级或 overrides，并删除对应豁免。
+# Advisories without a fixed version are ignored one by one with the reason; once a fix ships, upgrade or override instead
+# and drop the entry.
 auditConfig:
   ignoreGhsas:
-    # braces <=3.0.3：3.0.3 是最高版本，无修复版本。只经 micromatch 在 Metro 文件监听和 eslint-config-next 的 fast-glob 里展开项目自带的 glob，不展开外部输入。
+    # braces <=3.0.3: 3.0.3 is the latest version and there is no fix. It only expands the project's own globs, through
+    # micromatch in Metro's file watcher and in the fast-glob of eslint-config-next, never external input.
     - GHSA-vfj7-8cjw-p6xm
-    # node-forge <=1.4.0：1.4.0 是最高版本，无修复版本（修复在 https://github.com/digitalbazaar/forge/pull/1152，未合并）。只是传递依赖：
-    # expo → @expo/cli（声明 ^1.4.0）与 @expo/cli → @expo/code-signing-certificates，两者都是 Expo 自身实现，没有可替换的入口；
-    # 上游跟踪 https://github.com/expo/expo/issues/51773。@expo/cli 只在 expo run:ios 读取本机签名证书，以及配置了 EAS projectId
-    # 或 updates.codeSigningCertificate 时为 manifest 签名并校验自己的证书；本原型两者都没有，不校验外部签名。
-    - GHSA-86w9-cpqp-85rv
