@@ -1,6 +1,6 @@
-name: Feature request
-description: Suggest a user-facing improvement
-title: "[Feature] "
+name: TagVerity feature request
+description: Suggest a user-facing improvement to TagVerity
+title: "[tagverity] "
 labels:
   - enhancement
 body:

@@ -1,0 +1,113 @@
+name: chimera
+
+# One required check for pull requests into main. Each project's workflow runs only when the pull request touches
+# that project, so a required check from a project workflow would wait forever on pull requests that do not.
+# This workflow always runs on pull requests, lints the workflows, calls the workflows of the projects that changed,
+# and reports one "Validation Gate". On pushes to main it lints the workflows when they change.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['.github/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chimera-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflow-lint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+  changes:
+    name: Changed projects
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      tagverity: ${{ steps.match.outputs.tagverity }}
+      nexora: ${{ steps.match.outputs.nexora }}
+      php-lab: ${{ steps.match.outputs.php-lab }}
+    steps:
+      - id: match
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          cat files.txt
+          match() { if grep -qE "$2" files.txt; then echo "$1=true" >> "$GITHUB_OUTPUT"; else echo "$1=false" >> "$GITHUB_OUTPUT"; fi; }
+          # A change to this workflow runs every project.
+          match tagverity '^(apps/tagverity/|\.github/dependabot\.yml$|\.github/workflows/(tagverity|chimera)\.yml$)'
+          match nexora '^(apps/nexora/|\.github/workflows/(nexora|chimera)\.yml$)'
+          match php-lab '^(labs/php-lab/|\.github/workflows/(php-lab|chimera)\.yml$)'
+          cat "$GITHUB_OUTPUT"
+
+  tagverity:
+    needs: changes
+    if: needs.changes.outputs.tagverity == 'true'
+    uses: ./.github/workflows/tagverity.yml
+
+  nexora:
+    needs: changes
+    if: needs.changes.outputs.nexora == 'true'
+    uses: ./.github/workflows/nexora.yml
+
+  php-lab:
+    needs: changes
+    if: needs.changes.outputs.php-lab == 'true'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/php-lab.yml
+
+  validation-gate:
+    name: Validation Gate
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: [workflow-lint, changes, tagverity, nexora, php-lab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the workflow lint and every changed project to pass
+        env:
+          LINT: ${{ needs.workflow-lint.result }}
+          CHANGES: ${{ needs.changes.result }}
+          TAGVERITY_CHANGED: ${{ needs.changes.outputs.tagverity }}
+          TAGVERITY: ${{ needs.tagverity.result }}
+          NEXORA_CHANGED: ${{ needs.changes.outputs.nexora }}
+          NEXORA: ${{ needs.nexora.result }}
+          PHP_LAB_CHANGED: ${{ needs.changes.outputs.php-lab }}
+          PHP_LAB: ${{ needs.php-lab.result }}
+        run: |
+          [ "$LINT" = success ] || { echo "Workflow lint: $LINT"; exit 1; }
+          [ "$CHANGES" = success ] || { echo "Could not list the changed files."; exit 1; }
+          failed=0
+          for project in TAGVERITY NEXORA PHP_LAB; do
+            changed="${project}_CHANGED"; result="${!project}"
+            echo "$project: changed=${!changed} result=$result"
+            if [ "${!changed}" = true ] && [ "$result" != success ]; then failed=1; fi
+          done
+          exit $failed

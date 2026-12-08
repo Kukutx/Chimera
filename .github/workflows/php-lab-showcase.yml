@@ -1,17 +1,20 @@
-name: Showcase (Cloudflare Pages)
+name: php-lab showcase (Cloudflare Pages)
 
 on:
   push:
     branches: [main]
     paths:
-      - 'showcase/**'
-      - 'notes/**'
-      - '.github/workflows/showcase.yml'
+      - 'labs/php-lab/showcase/**'
+      - 'labs/php-lab/notes/**'
+      - '.github/workflows/php-lab-showcase.yml'
   workflow_dispatch:
 
 concurrency:
-  group: showcase-deploy
+  group: php-lab-showcase-deploy
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 env:
   # The personal "andrealiu" Cloudflare account. Never change this to another account.
@@ -26,10 +29,12 @@ jobs:
       contents: read
     defaults:
       run:
-        working-directory: showcase
+        working-directory: labs/php-lab/showcase
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
@@ -41,7 +46,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::warning::Secret CLOUDFLARE_API_TOKEN is not set, skipping deploy. Run showcase/setup-cloudflare.ps1 once."
+            echo "::warning::Secret CLOUDFLARE_API_TOKEN is not set, skipping deploy. Run labs/php-lab/showcase/setup-cloudflare.ps1 once."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -62,13 +67,15 @@ jobs:
       - name: Deploy
         id: deploy
         if: steps.check.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: showcase
+          workingDirectory: labs/php-lab/showcase
           command: pages deploy dist --project-name=${{ env.PAGES_PROJECT }} --branch=main --commit-dirty=true
 
       - name: Summary
         if: steps.check.outputs.ready == 'true'
-        run: echo "Deployed to ${{ steps.deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: echo "Deployed to $DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
-name: Bug report
+name: TagVerity bug report
 description: Report a reproducible TagVerity problem
-title: "[Bug] "
+title: "[tagverity] "
 labels:
   - bug
 body:

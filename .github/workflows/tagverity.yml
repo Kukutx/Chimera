@@ -1,26 +1,32 @@
-name: TagVerity CI
+name: tagverity
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+    paths: ['apps/tagverity/**', '.github/workflows/tagverity.yml', '.github/dependabot.yml']
+  workflow_call:
   workflow_dispatch:
 concurrency:
-  group: tagverity-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: tagverity-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: apps/tagverity
 jobs:
   analyze-test-build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.47.8'
           channel: stable
           cache: true
+          pub-cache-key: 'flutter-pub-tagverity-:os:-:channel:-:version:-:arch:-:hash:'
       - name: Dependencies
         run: flutter pub get
       - name: Confirm formatting
@@ -92,11 +98,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.47.8'
           channel: stable
           cache: true
+          pub-cache-key: 'flutter-pub-tagverity-:os:-:channel:-:version:-:arch:-:hash:'
       - name: Dependencies
         run: flutter pub get
       - name: Compile iOS release app without signing

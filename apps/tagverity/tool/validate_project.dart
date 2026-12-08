@@ -17,16 +17,21 @@ void main() {
   final String diagnosticsBuffer = File(
     'lib/domain/services/diagnostics_buffer.dart',
   ).readAsStringSync();
-  final String ciWorkflow = File('.github/workflows/ci.yml').readAsStringSync();
-  final List<File> workflowFiles = Directory('.github/workflows')
-      .listSync()
-      .whereType<File>()
-      .where(
-        (File file) =>
-            file.path.endsWith('.yml') || file.path.endsWith('.yaml'),
-      )
-      .toList(growable: false);
-  final String dependabotConfig = File('.github/dependabot.yml')
+  // CI and Dependabot live at the root of the Chimera monorepo, two levels up.
+  const String repositoryRoot = '../..';
+  final String ciWorkflow = File(
+    '$repositoryRoot/.github/workflows/tagverity.yml',
+  ).readAsStringSync();
+  final List<File> workflowFiles =
+      Directory('$repositoryRoot/.github/workflows')
+          .listSync()
+          .whereType<File>()
+          .where(
+            (File file) =>
+                file.path.endsWith('.yml') || file.path.endsWith('.yaml'),
+          )
+          .toList(growable: false);
+  final String dependabotConfig = File('$repositoryRoot/.github/dependabot.yml')
       .readAsStringSync();
   final Map<String, dynamic> scanSchema = jsonDecode(
     File('docs/nfc-scan-export.schema.json').readAsStringSync(),

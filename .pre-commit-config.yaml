@@ -1,4 +1,4 @@
-# Install once: pip install pre-commit && pre-commit install
+# Install once at the repository root: pip install pre-commit && pre-commit install
 # Then every `git commit` scans the staged changes for secrets.
 repos:
   - repo: https://github.com/gitleaks/gitleaks

@@ -1,0 +1,117 @@
+version: 2
+updates:
+  # One entry per ecosystem and folder. apps/roomrover has none until its rewrite lands.
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: pub
+    directory: /apps/tagverity
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    groups:
+      tagverity-flutter-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: /apps/nexora
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      nexora-npm:
+        patterns:
+          - "*"
+
+  - package-ecosystem: composer
+    directory: /labs/php-lab/pdo-crud
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-pdo-crud-composer:
+        patterns:
+          - "*"
+
+  - package-ecosystem: composer
+    directory: /labs/php-lab/laravel
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-laravel-composer:
+        patterns:
+          - "*"
+
+  - package-ecosystem: composer
+    directory: /labs/php-lab/drupal10
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-drupal10-composer:
+        patterns:
+          - "*"
+
+  - package-ecosystem: composer
+    directory: /labs/php-lab/wordpress
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-wordpress-composer:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: /labs/php-lab/laravel
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-laravel-npm:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: /labs/php-lab/showcase
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-showcase-npm:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: /labs/php-lab/drupal10/web/themes/custom/comune_theme
+    target-branch: main
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      php-lab-comune-theme-npm:
+        patterns:
+          - "*"
