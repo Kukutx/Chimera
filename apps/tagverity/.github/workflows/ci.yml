@@ -1,0 +1,103 @@
+name: TagVerity CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: tagverity-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  analyze-test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Confirm formatting
+        run: dart format --output=none --set-exit-if-changed lib test tool
+      - name: Validate project metadata and schemas
+        run: |
+          dart run tool/validate_project.dart
+          python -m json.tool docs/nfc-scan-export.schema.json > /dev/null
+          python -m json.tool docs/diagnostics-export.schema.json > /dev/null
+          python -c "import json,pathlib; schema=json.loads(pathlib.Path('docs/nfc-scan-export.schema.json').read_text()); defs=schema[chr(36)+'defs']; assert all(set(defs[name]['required']).issubset(set(defs[name]['properties'])) for name in ('scan','ndefRecord')); assert defs['scan']['properties']['identityStability']['enum'] == ['stable','sessionOnly','unknown']"
+      - name: Analyze
+        run: flutter analyze
+      - name: Test with coverage
+        run: flutter test --coverage
+      - name: Enforce coverage floor
+        run: dart run tool/check_coverage.dart coverage/lcov.info 75
+      - name: Compile Android debug APK
+        run: flutter build apk --debug
+      - name: Compile Android release AAB without signing
+        run: flutter build appbundle --release --target-platform android-arm,android-arm64
+      - name: Verify Android release ABI contents
+        run: |
+          python - <<'PY'
+          import zipfile
+
+          bundle = 'build/app/outputs/bundle/release/app-release.aab'
+          with zipfile.ZipFile(bundle) as archive:
+              names = set(archive.namelist())
+              manifest = archive.read('base/manifest/AndroidManifest.xml')
+
+          required = {
+              'base/lib/armeabi-v7a/libapp.so',
+              'base/lib/armeabi-v7a/libflutter.so',
+              'base/lib/arm64-v8a/libapp.so',
+              'base/lib/arm64-v8a/libflutter.so',
+          }
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit(f'Missing required Android runtime entries: {missing}')
+
+          unexpected_x86 = sorted(
+              name
+              for name in names
+              if name.startswith('base/lib/x86')
+              and (name.endswith('/libapp.so') or name.endswith('/libflutter.so'))
+          )
+          if unexpected_x86:
+              raise SystemExit(f'Unexpected x86 Flutter runtime entries: {unexpected_x86}')
+
+          for required_manifest_string in (
+              b'android.permission.NFC',
+              b'android.hardware.nfc',
+          ):
+              if required_manifest_string not in manifest:
+                  raise SystemExit(
+                      f'Missing required release manifest entry: {required_manifest_string!r}'
+                  )
+          if b'android.permission.INTERNET' in manifest:
+              raise SystemExit('Release AAB unexpectedly requests INTERNET permission.')
+
+          print(
+              'Android release AAB contains ARM32 + ARM64 Flutter runtimes, '
+              'requires NFC, and does not request INTERNET.'
+          )
+          PY
+  ios-build:
+    needs: analyze-test-build
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Compile iOS release app without signing
+        run: flutter build ios --release --no-codesign
