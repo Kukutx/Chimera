@@ -17,7 +17,7 @@
     "require": {
         "composer/installers": "^2.0",
         "drupal/core-composer-scaffold": "^11.4",
-        "drupal/core-project-message": "^11.4",
+        "drupal/core-project-message": "^12.0",
         "drupal/core-recommended": "^10.6",
         "drush/drush": "^13.8"
     },
