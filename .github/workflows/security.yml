@@ -1,0 +1,52 @@
+name: security
+
+# Repository-wide security checks: known vulnerabilities in dependencies a PR adds (dependency review), security problems in the workflows themselves (zizmor).
+# Runs again every week to catch newly published advisories and updated rules.
+# CodeQL code scanning uses the default setup in the repository settings (Settings → Code security); running it here as well would conflict with it.
+# The secret scan (gitleaks) stays in chimera.yml, which runs it on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "43 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  zizmor:
+    name: Workflow audit (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Findings go to Security → Code scanning and do not block the PR.
+      - run: pipx run zizmor==1.33.1 --offline --no-exit-codes --format sarif .github > zizmor.sarif
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: zizmor.sarif
+          category: zizmor
