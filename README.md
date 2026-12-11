@@ -31,7 +31,8 @@ RoomRover is kept as it was imported; see [apps/roomrover/README.md](apps/roomro
 
 - `.github/workflows/<folder>*.yml`: each project's checks and deployments. Checks run on pushes to `main` that touch that folder or the workflow itself.
 - `.github/workflows/chimera.yml`: runs on every pull request into `main`, lints the workflows, calls the checks of the projects the pull request touches, and reports one `Validation Gate` check. That is the check branch protection requires.
-- `.github/dependabot.yml`: dependency updates, one entry per ecosystem and folder.
+- `.github/workflows/security.yml`: CodeQL, dependency review of what a pull request adds, and a zizmor audit of the workflows, on every pull request, on pushes to `main` and weekly; findings appear under Security → Code scanning. It is not part of the `Validation Gate`.
+- `.github/dependabot.yml`: dependency updates, one entry per ecosystem and folder; each waits 7 days after a release before proposing it.
 - `.devcontainer/php-lab/`: the Codespaces dev container of php-lab.
 - `.pre-commit-config.yaml`: an optional gitleaks hook that scans staged changes for secrets (`pip install pre-commit && pre-commit install`).
 

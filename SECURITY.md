@@ -17,4 +17,4 @@ Each folder is a separate project. Only the current `main` of each folder is mai
 
 ## Secrets
 
-The repository is public. Tokens, passwords, keys and other secrets are never committed: GitHub secret scanning and push protection are enabled, and an optional gitleaks pre-commit hook (`.pre-commit-config.yaml`) scans staged changes.
+The repository is public. Tokens, passwords, keys and other secrets are never committed: GitHub secret scanning and push protection are enabled, `chimera.yml` runs gitleaks on every pull request, and an optional gitleaks pre-commit hook (`.pre-commit-config.yaml`) scans staged changes. `security.yml` adds CodeQL, dependency review and a workflow audit (zizmor).

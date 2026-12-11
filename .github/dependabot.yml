@@ -1,12 +1,16 @@
 version: 2
 updates:
   # One entry per ecosystem and folder. apps/roomrover is kept as imported and has none.
+  # Every entry waits 7 days after a release before opening a PR, so a compromised release is
+  # usually caught and pulled first. Security updates are not delayed.
 
   - package-ecosystem: github-actions
     directory: /
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - dependencies
@@ -20,6 +24,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - dependencies
@@ -33,6 +39,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     ignore:
       # typescript-eslint supports TypeScript up to <6.1. Drop this once it supports 7.
@@ -48,6 +56,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     ignore:
       # PHPUnit 13 needs PHP 8.4.1; php-lab runs PHP 8.3. Drop this when the lab moves to PHP 8.4.
@@ -63,6 +73,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     ignore:
       # PHPUnit 13 needs PHP 8.4.1; php-lab runs PHP 8.3. Drop this when the lab moves to PHP 8.4.
@@ -78,6 +90,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       php-lab-drupal10-composer:
@@ -89,6 +103,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       php-lab-wordpress-composer:
@@ -100,6 +116,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       php-lab-laravel-npm:
@@ -111,6 +129,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       php-lab-showcase-npm:
@@ -122,6 +142,8 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       php-lab-comune-theme-npm:
