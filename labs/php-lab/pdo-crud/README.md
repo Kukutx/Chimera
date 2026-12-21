@@ -13,10 +13,10 @@ automated tests.
 
 ## Tech stack
 
-- PHP 8.2+ (`readonly class`, backed `enum`, `match`, constructor promotion, named arguments)
+- PHP 8.2+ to run it, 8.3+ for the tests (`readonly class`, backed `enum`, `match`, constructor promotion, named arguments)
 - PDO with prepared statements — SQLite by default, MariaDB under DDEV
 - Composer + PSR-4 autoloading (`App\` → `src/`)
-- PHPUnit 11, PHPStan (level 8), PHP_CodeSniffer (PSR-12)
+- PHPUnit 12, PHPStan (level 8), PHP_CodeSniffer (PSR-12)
 - Bootstrap 5 for the UI
 
 ## Project structure
