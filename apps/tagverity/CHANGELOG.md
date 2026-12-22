@@ -1,5 +1,7 @@
 # Changelog
 ## Unreleased
+### App Store readiness
+- Added the iOS privacy manifest. The share bridge reads the timestamps of its own temporary export files, a required-reason API that App Store Connect refuses on upload when it is not declared. The project validator and the iOS CI build check that the manifest is declared and bundled.
 ### Core NFC coverage and correctness
 - Added NFC-V / ISO 15693 polling and public metadata support on Android and iOS.
 - Added NFC-F / ISO 18092 public metadata support on Android.
