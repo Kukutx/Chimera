@@ -5,9 +5,10 @@ are *not* migrations: the site is updated in place, as long as no code uses
 APIs that were removed. So the work comes down to: **find deprecated code → fix
 it → update Composer dependencies → run database updates.**
 
-> This repository is already on Drupal 10.6. The steps below are the checklist
-> I would follow on a real Drupal 9 site (based on the Maggioli project,
-> where a senior colleague led the upgrade and I took part in it).
+> This repository started on Drupal 10 and now runs Drupal 11.5 ([10 → 11](#from-10-to-11) below).
+> The steps are the checklist I would follow on a real Drupal 9 site (based on
+> the Maggioli project, where a senior colleague led the upgrade and I took part
+> in it).
 
 ## 0. Prerequisites
 
@@ -134,3 +135,16 @@ drush updb -y && drush cim -y && drush cr
 | `drush cst` | Show differences between the database and `config/sync` |
 | `drush uli` | Generate a one-time admin login link |
 | `drush pm:list --status=enabled` | List enabled modules |
+
+## From 10 to 11
+
+Drupal 10 reached end of life in December 2026. The same process, in place, took this site from 10.6 to 11.5:
+
+1. `composer.json`: `drupal/core-recommended`, `core-composer-scaffold` and `core-project-message` to `^11.5`, then
+   `composer update "drupal/core-*" -W`. The custom module and theme already declared `^10.3 || ^11`.
+2. `drush updb`, `drush cr`, then `drush cex` to commit what the updates changed in `config/sync`.
+3. The machine: Drupal 11 needs PHP 8.3 and MySQL 8.0, MariaDB 10.6 or SQLite 3.45. Debian 12 has SQLite 3.40, so
+   the online demo moved to a Debian 13 image.
+
+`config/sync` no longer names a database driver module: `config_exclude_modules` in `settings.php` leaves `mysql` and
+`sqlite` out, so the same configuration imports with MariaDB (DDEV) and with SQLite (the online demo).

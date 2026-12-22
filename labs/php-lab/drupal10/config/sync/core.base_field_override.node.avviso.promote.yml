@@ -1,0 +1,22 @@
+uuid: feebcec5-957f-4a48-8975-ba7a87edc50d
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.avviso
+id: node.avviso.promote
+field_name: promote
+entity_type: node
+bundle: avviso
+label: Promoted
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

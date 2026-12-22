@@ -16,9 +16,9 @@
     ],
     "require": {
         "composer/installers": "^2.0",
-        "drupal/core-composer-scaffold": "^11.4",
-        "drupal/core-project-message": "^12.0",
-        "drupal/core-recommended": "^10.6",
+        "drupal/core-composer-scaffold": "^11.5",
+        "drupal/core-project-message": "^11.5",
+        "drupal/core-recommended": "^11.5",
         "drush/drush": "^13.8"
     },
     "conflict": {
@@ -33,7 +33,8 @@
             "drupal/core-project-message": true,
             "phpstan/extension-installer": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "symfony/runtime": true
         },
         "sort-packages": true
     },
