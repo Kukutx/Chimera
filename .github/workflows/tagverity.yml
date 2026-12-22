@@ -110,3 +110,7 @@ jobs:
         run: flutter pub get
       - name: Compile iOS release app without signing
         run: flutter build ios --release --no-codesign
+      - name: Verify the app bundles its privacy manifest
+        run: |
+          plutil -lint build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy
+          plutil -convert json -o - build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy | grep -q 'C617.1'

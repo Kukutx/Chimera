@@ -312,6 +312,7 @@ void main() {
     'android.hardware.nfc',
     'android.permission.INTERNET',
     'flutter build ios --release --no-codesign',
+    'Runner.app/PrivacyInfo.xcprivacy',
   ];
   if (ciWorkflow == null) {
     stdout.writeln(
@@ -406,6 +407,21 @@ void main() {
   )) {
     _fail('iOS NFC Forum Type 4 / NDEF AID is missing from Info.plist.');
   }
+  // App Store Connect rejects an upload whose own code uses a required-reason API without declaring it.
+  final File privacyManifestFile = File('ios/Runner/PrivacyInfo.xcprivacy');
+  final String privacyManifest = privacyManifestFile.existsSync()
+      ? privacyManifestFile.readAsStringSync()
+      : '';
+  if (!privacyManifest.contains('NSPrivacyAccessedAPICategoryFileTimestamp') ||
+      !_plistArrayContains(
+        privacyManifest,
+        'NSPrivacyAccessedAPITypeReasons',
+        'C617.1',
+      )) {
+    _fail(
+      'iOS privacy manifest does not declare the file timestamps that AppDelegate.swift reads.',
+    );
+  }
   final String entitlements = File('ios/Runner/Runner.entitlements')
       .readAsStringSync();
   if (!_plistArrayContains(
@@ -417,6 +433,11 @@ void main() {
   }
   final String xcodeProject = File('ios/Runner.xcodeproj/project.pbxproj')
       .readAsStringSync();
+  if (!xcodeProject.contains(
+    'PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile;',
+  )) {
+    _fail('iOS privacy manifest is not bundled with the Runner target.');
+  }
   const Set<String> expectedAppConfigurations = <String>{
     'Debug',
     'Profile',
