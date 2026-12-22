@@ -44,6 +44,14 @@ overrides:
   # (minimatch.escape() output matching more or less than the literal input, fixed in 11.0.8). @expo/fingerprint 0.22.0
   # (the latest) declares ^10.2.6; it imports the named export minimatch, which 11.x keeps, with a CommonJS build.
   '@expo/fingerprint>minimatch': 11.0.10
+  # GHSA-rwwr-mcmf-whxp: unbounded recursion in the binary property-list parser of plist <5.0.1. simple-plist 1.3.1 (the latest,
+  # used by xcode) declares ^3.0.5 and calls only parse() and build(), which 5.x keeps. 5.x is an ES module that simple-plist
+  # loads with require(), so it needs Node 20.19 or later; remove once simple-plist accepts plist 5.
+  'simple-plist>plist': 5.2.2
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff: stack overflow and unescaped delimiters in css-what <8.1.0.
+  # css-select 5.2.2 (used by react-native-svg, which declares ^5.1.0) wants ^6.1.0 and uses only parse, isTraversal,
+  # SelectorType and AttributeAction, which 8.x keeps; remove once react-native-svg takes css-select 7.
+  'css-select@5>css-what': 8.1.0
 
 # Advisories without a fixed version are ignored one by one with the reason; once a fix ships, upgrade or override instead
 # and drop the entry.
