@@ -10,6 +10,9 @@
     "run:all": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js"
   },
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "dependencies": {
     "@angular-architects/module-federation": "^17.0.1",
     "@angular/animations": "^17.0.0",
@@ -43,5 +46,14 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "ngx-build-plus": "^17.0.0",
     "typescript": "~5.2.2"
+  },
+  "overrides": {
+    "@angular-devkit/build-angular": {
+      "vite": "6.4.6"
+    },
+    "css-select": {
+      "css-what": "8.1.0"
+    },
+    "semver@7": "7.8.6"
   }
 }
