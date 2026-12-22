@@ -45,7 +45,6 @@ PHP
   rm -f web/sites/default/files/.ht.sqlite
   vendor/bin/drush site:install standard --site-name="Comune di Esempio" --account-pass=admin -y
   vendor/bin/drush config:set system.site uuid "$(grep '^uuid' config/sync/system.site.yml | cut -d' ' -f2)" -y
-  vendor/bin/drush entity:delete shortcut_set -y
   vendor/bin/drush config:import -y
   vendor/bin/drush php:script scripts/demo-content.php
   vendor/bin/drush cr

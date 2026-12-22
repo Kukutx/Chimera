@@ -1,11 +1,13 @@
 # drupal10 — Municipal website with Bootstrap Italia
 
-A small Drupal 10 site for a fictional town hall (*Comune di Esempio*),
+A small Drupal 11 site for a fictional town hall (*Comune di Esempio*),
 built like the "modello Comuni" from [Designers Italia](https://designers.italia.it/modelli/comuni/):
 a home page with highlighted notices, a filterable **Avvisi** list, a custom
 module and a custom theme based on [Bootstrap Italia](https://italia.github.io/bootstrap-italia/).
 
 ![Home page](docs/screenshot-home.png)
+
+It was built on Drupal 10, hence the name of the folder, and upgraded in place.
 
 ## Purpose
 
@@ -16,7 +18,7 @@ configuration management workflow and the 9 → 10 upgrade process.
 
 ## Tech stack
 
-- Drupal 10.6, PHP 8.3, Drush 13
+- Drupal 11.5, PHP 8.3, Drush 13
 - Bootstrap Italia 2.13 (installed with npm in the theme, no CDN)
 - PHP_CodeSniffer with the **Drupal** and **DrupalPractice** standards (`drupal/coder`)
 - DDEV (MariaDB 10.11)
@@ -42,7 +44,6 @@ ddev exec "cd web/themes/custom/comune_theme && npm ci"
 # Install Drupal, then import the committed configuration
 ddev drush site:install standard --account-pass=admin -y
 ddev drush config:set system.site uuid "$(grep '^uuid' config/sync/system.site.yml | cut -d' ' -f2)" -y
-ddev drush entity:delete shortcut_set -y
 ddev drush config:import -y
 
 # Example content (content is not configuration)
@@ -113,7 +114,7 @@ database of each environment.
 
 ## More docs
 
-- [Drupal 9 → 10 upgrade process](docs/upgrade-9-to-10.md): Upgrade Status, Drupal Rector, Composer, CKEditor 5
+- [Drupal 9 → 10 upgrade process](docs/upgrade-9-to-10.md): Upgrade Status, Drupal Rector, Composer, CKEditor 5, and what 10 → 11 took
 - [Accessibility basics (WCAG 2.1 AA)](docs/accessibility.md)
 
 ## Screenshots

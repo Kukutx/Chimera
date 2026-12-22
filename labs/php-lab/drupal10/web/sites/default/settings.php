@@ -15,6 +15,8 @@ $databases = [];
 // Workflow: change config in the UI -> `drush cex` -> commit -> on another
 // environment `drush cim`.
 $settings['config_sync_directory'] = '../config/sync';
+// The database driver module depends on the machine (MariaDB in DDEV, SQLite in the online demo): it is not synchronised.
+$settings['config_exclude_modules'] = ['mysql', 'sqlite'];
 
 $settings['update_free_access'] = FALSE;
 $settings['container_yamls'][] = $app_root . '/' . $site_path . '/services.yml';

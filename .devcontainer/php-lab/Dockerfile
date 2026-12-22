@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/devcontainers/php:1-8.3-bookworm
+# Drupal 11 needs SQLite 3.45 or later: Debian 13 (trixie) has 3.46, Debian 12 only 3.40.
+FROM mcr.microsoft.com/devcontainers/php:2-8.3-trixie
 
 # Extensions the exercises need on top of the base image:
 # gd (Drupal core), zip (Composer), intl (Laravel/Drupal). pdo_sqlite is
