@@ -2,6 +2,8 @@
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.0.0.
 
+It needs Node.js 20.19 or later: `overrides` in `package.json` puts css-what 8, an ES module that critters loads with `require()`, and the patched vite and semver in place of the versions Angular 17 pins.
+
 ## Development server
 
 Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
