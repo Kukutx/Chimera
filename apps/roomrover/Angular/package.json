@@ -51,8 +51,11 @@
     "@angular-devkit/build-angular": {
       "vite": "6.4.6"
     },
-    "css-select": {
-      "css-what": "8.1.0"
+    "critters": {
+      "css-select": "7.0.0"
+    },
+    "htmlparser2": {
+      "domutils": "4.1.2"
     },
     "semver@7": "7.8.6"
   }
