@@ -52,6 +52,11 @@ overrides:
   # css-select 5.2.2 (used by react-native-svg, which declares ^5.1.0) wants ^6.1.0 and uses only parse, isTraversal,
   # SelectorType and AttributeAction, which 8.x keeps; remove once react-native-svg takes css-select 7.
   'css-select@5>css-what': 8.1.0
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and four more: quadratic time and stack overflow on deeply nested documents in
+  # domutils <4.1.0. The same css-select 5.2.2 wants ^3.0.1 and uses it only as its default adapter, where 4.x lacks isTag;
+  # react-native-svg passes an adapter of its own (src/css/css.tsx), so the default is never used. 4.x is an ES module loaded
+  # with require(), as plist above. Remove together with the css-what line.
+  'css-select@5>domutils': 4.1.2
 
 # Advisories without a fixed version are ignored one by one with the reason; once a fix ships, upgrade or override instead
 # and drop the entry.
