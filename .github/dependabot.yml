@@ -46,6 +46,16 @@ updates:
       # typescript-eslint supports TypeScript up to <6.1. Drop this once it supports 7.
       - dependency-name: typescript
         versions: [">=6.1.0"]
+      # An Expo SDK fixes the versions of React Native and its web build. Move to the next SDK by hand, once npm tags it
+      # latest: `expo install expo@latest`, then `expo install --fix`.
+      - dependency-name: expo
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-native
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: react-native-web
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       nexora-npm:
         patterns:
@@ -93,6 +103,10 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    ignore:
+      # A Drupal major is an upgrade of the whole lab, done by hand: Dependabot raises only the packages it can.
+      - dependency-name: "drupal/core-*"
+        update-types: ["version-update:semver-major"]
     groups:
       php-lab-drupal10-composer:
         patterns:
