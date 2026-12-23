@@ -2,7 +2,7 @@
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.0.0.
 
-It needs Node.js 20.19 or later: `overrides` in `package.json` puts css-what 8, an ES module that critters loads with `require()`, and the patched vite and semver in place of the versions Angular 17 pins.
+It needs Node.js 20.19 or later: `overrides` in `package.json` puts css-select 7 and domutils 4, ES modules that critters and htmlparser2 load with `require()`, and the patched vite and semver in place of the versions Angular 17 pins.
 
 ## Development server
 
