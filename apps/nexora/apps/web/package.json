@@ -17,7 +17,7 @@
     "@prediction/fixtures": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.92.0",
-    "next": "16.5.1",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zustand": "^5.1.0"
@@ -27,7 +27,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.2",
     "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@11.7.0"
