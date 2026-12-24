@@ -10,6 +10,7 @@ Chimera is the monorepo of open-source apps and experiments. Each folder under `
 - The default branch is `main`. Changes go through a pull request and merge when `Validation Gate` is green. `chimera.yml` lints the workflows, scans every pull request for secrets (gitleaks, all folders), sees which projects a pull request touches, calls only their workflows and sums them up in one `Validation Gate`. Project workflows trigger by path only on pushes to `main`; on pull requests they run through `workflow_call`.
 - CI runs on GitHub-hosted runners only; never add a self-hosted runner to this public repository.
 - The repository is public: never commit tokens, passwords, server addresses, email addresses or any other secret or personal information. Backends that stay closed live in a private platform; do not name it or copy its code here.
+- Everything on GitHub is in English, whatever language the conversation is in: branch names, commit messages, pull request titles and bodies, reviews, comments, release notes.
 - Branches named `import/<folder>/<old-branch>` keep unmerged work from the repositories that were moved in. Do not delete them.
 
 ## Deployments
